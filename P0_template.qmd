@@ -1,0 +1,142 @@
+---
+title: "Client Report - Project 0: Introduction"
+subtitle: "Course DS 250"
+author: "Eduardo Cardim Perillo"
+format:
+  html:
+    self-contained: true
+    page-layout: full
+    title-block-banner: true
+    toc: true
+    toc-depth: 3
+    toc-location: body
+    number-sections: false
+    html-math-method: katex
+    code-fold: true
+    code-summary: "Show the code"
+    code-overflow: wrap
+    code-copy: hover
+    code-tools:
+        source: false
+        toggle: true
+        caption: See code
+execute: 
+  warning: false
+    
+---
+
+```{python}
+import pandas as pd
+import numpy as np
+from lets_plot import *
+
+LetsPlot.setup_html(isolated_frame=True)
+```
+
+
+```{python}
+# Learn morea about Code Cells: https://quarto.org/docs/reference/cells/cells-jupyter.html
+
+# Include and execute your code here
+from lets_plot import *
+from palmerpenguins import load_penguins
+df = load_penguins()
+```
+
+## QUESTION|TASK 1
+
+__Include the tables created from [PY4DS: CH2 Data Visualization](https://aeturrell.github.io/python4DS/data-visualise.html) used to create the above chart (Hint: copy the code from 2.2.1. The penguins data frame and paste each in the cells below)__
+
+
+```{python}
+# Include and execute your code here
+df.head()
+
+```
+
+_include figures in chunks and discuss your findings in the figure._
+
+```{python}
+# Include and execute your code here
+df.groupby("species")['body_mass_g'].describe()
+
+```
+
+
+## QUESTION|TASK 2
+
+__Recreate the example charts from [PY4DS: CH2 Data Visualization](https://aeturrell.github.io/python4DS/data-visualise.html) of the textbook. (Hint: copy the chart code from 2.2.3. Creating a plot, one plot for each cell below)__
+
+
+```{python}
+# Include and execute your code here
+(
+    ggplot(df, aes(x='flipper_length_mm', y='body_mass_g'))
+    + geom_point()
+)
+
+
+```
+
+_include figures in chunks and discuss your findings in the figure.
+
+There is a corelation between the body mass of the penguin and the lenght of its flipper_
+
+```{python}
+# Include and execute your code here
+(
+    ggplot(df, aes(x='flipper_length_mm', y='body_mass_g', color='species'))
+    + geom_point()
+)
+
+```
+
+_Adelie and chinstrap penguins tend to be about the same size and smaller then a gentoo penguin_
+
+```{python}
+# Include and execute your code here
+(
+    ggplot(df, aes(x='flipper_length_mm', y='body_mass_g', color='species', shape='island'))
+    + geom_point()
+)
+
+
+```
+
+_Same findings as before_
+
+```{python}
+# Include and execute your code here
+(
+    ggplot(df, aes(x='flipper_length_mm', y='body_mass_g', color='species'))
+    + geom_point()
+    + geom_smooth(method='lm')
+)
+
+
+```
+
+_same findings as before_
+
+```{python}
+# Include and execute your code here
+(
+    ggplot(
+      df, aes(x='flipper_length_mm', y='body_mass_g', color='species'))
+    + geom_point()
+    + geom_smooth(method='lm', se=False)
+    + labs(
+        title="Body Mass vs Flipper Length",
+        subtitle="Dimensions for Adelie, Chinstrap, and Gentoo Penguins",
+        x="Flipper Length (mm)",
+        y="Body Mass (g)",
+        color="Species",
+        caption="Data from the palmerpenguins package"
+    )
+    + theme_classic()
+)
+
+
+```
+
+_same findings as before_

@@ -1,0 +1,103 @@
+---
+title: "Client Report - Famous Names"
+subtitle: "Unit 1 Task 3"
+author: "Eduardo Perillo"
+format:
+  html:
+    self-contained: true
+    page-layout: full
+    title-block-banner: true
+    toc: true
+    toc-depth: 3
+    toc-location: body
+    number-sections: false
+    html-math-method: katex
+    code-fold: true
+    code-summary: "Show the code"
+    code-overflow: wrap
+    code-copy: hover
+    code-tools:
+        source: false
+        toggle: true
+        caption: See code
+execute: 
+  warning: false
+    
+---
+
+```{python}
+import pandas as pd
+import numpy as np
+from lets_plot import *
+
+LetsPlot.setup_html(isolated_frame=True)
+```
+
+```{python}
+# Learn morea about Code Cells: https://quarto.org/docs/reference/cells/cells-jupyter.html
+
+# Include and execute your code here
+df = pd.read_csv("https://github.com/byuidatascience/data4names/raw/master/data-raw/names_year/names_year.csv")
+
+df.head()
+```
+
+
+
+## QUESTION 1
+
+<!-- Make sure at least one of your charts includes reference marks!! -->
+
+__Mary, Martha, Peter, and Paul are all Christian names. From 1920 - 2000, compare the name usage of each of the four names in a single chart. What trends do you notice? You must provide a chart. The years labels on your charts should not include a comma.__ 
+
+_There seems to be a sligh correlation between wars and biblical names. 3 to 5 years AFTER a world war there is a decrease in biblical names while at the start of world wars there is a surge. It appears that during war time people use religious names, perhaps as protection against what is happening in the world._
+
+```{python}
+# Q1
+
+name_list = df.query('name == ["Mary", "Martha","Peter","Paul"]')
+
+p = (
+    ggplot(data = name_list, mapping = aes(x = 'year', y = 'Total', color = 'name'))
+    + scale_x_continuous(limits=[1920,2020], format='d')
+    + geom_line()
+    + geom_vline(xintercept=1936, linetype='dotted', color='red')
+    + geom_vline(xintercept=1950, linetype='dotted', color='red')
+    + geom_vline(xintercept=1921, linetype='dotted', color='red')
+    +geom_text(x=1934, y=22000, label="Beginning of WW2", angle=90, colour="black",size=6)
+    +geom_text(x=1948, y=32000, label="Ending of WW2", angle=90, colour="black")
+    +geom_text(x=1923, y=25000, label="End of WW1", angle=90, colour="black")
+)
+# Show the chart
+p
+
+
+```
+
+
+## QUESTION 2
+
+1. __Think of a unique name from a famous movie. Plot the usage of that name and see how changes line up with the movie release. Does it look like the movie had an effect on usage? You must provide a chart. The years labels on your charts should not include a comma.__  
+
+_The TV series "Batman" starting Lewis Wilson appears to have an effect on the name "Bruce", after the release in 1944 the usage of the name "Bruce" increased ._
+
+```{python}
+# Q2
+
+#Movie: Batman
+
+unique_name = df.query("name == 'Bruce'")
+
+p = (
+    ggplot(data = unique_name, mapping = aes(x = 'year', y = 'Total', color = 'name'))
+    + scale_x_continuous(format='d')
+    + geom_vline(xintercept=1944, linetype='dotted', color='blue')
+    +geom_text(x=1942, y=10000, label="First batman live action", angle=90, colour="black")
+    + geom_line()
+)
+# Show the chart
+p
+
+```
+
+

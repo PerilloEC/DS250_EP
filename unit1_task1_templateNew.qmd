@@ -1,0 +1,149 @@
+---
+title: "Client Report - Exploring Names"
+subtitle: "Unit 1 Task 1"
+author: "Eduardo Perillo"
+format:
+  html:
+    self-contained: true
+    page-layout: full
+    title-block-banner: true
+    toc: true
+    toc-depth: 3
+    toc-location: body
+    number-sections: false
+    html-math-method: katex
+    code-fold: true
+    code-summary: "Show the code"
+    code-overflow: wrap
+    code-copy: hover
+    code-tools:
+        source: false
+        toggle: true
+        caption: See code
+execute: 
+  warning: false
+    
+---
+
+```{python}
+import pandas as pd
+import numpy as np
+from lets_plot import *
+
+LetsPlot.setup_html(isolated_frame=True)
+```
+
+```{python}
+# Learn morea about Code Cells: https://quarto.org/docs/reference/cells/cells-jupyter.html
+
+# Include and execute your code here
+df = pd.read_csv("https://github.com/byuidatascience/data4names/raw/master/data-raw/names_year/names_year.csv")
+```
+
+## QUESTION 1
+
+__What was the earliest year that the name ‘Felisha’ was used?__
+
+_The earliest year the name "Felisha" was used us 1964._
+
+```{python}
+# Q1
+df.query('name == "Felisha"')
+
+```
+
+
+## QUESTION 2
+
+__What year had the most babies named 'David'? How many babies were named 'David' that year?__
+
+_The year with the most people named "David" was 1955 with 64755 people with that name._
+
+```{python}
+# Q2
+
+#Original code
+#df.query('name == "David"').sort_values (by= 'Total', ascending=False)
+
+#New code
+name_list = df.query('name == "David"')
+
+p = (
+    ggplot(data = name_list, mapping = aes(x = 'year', y = 'Total'))
+    + geom_line()
+    + geom_vline(xintercept=1955, linetype='dotted', color='red')
+    + scale_x_continuous(format='d')
+)
+# Show the chart
+p
+```
+
+
+## QUESTION 3
+
+__What year did your name hit its peak? How many babies were named your name in that year?__
+
+_My name (Eduardo) reached its peak in 2009 with 3321 people with that name._
+
+```{python}
+# Q3
+
+#Original code
+#df.query('name == "Eduardo"').sort_values (by= 'Total', ascending=False)
+
+#New code
+name_Eduardo = df.query('name == "Eduardo"')
+
+p = (
+    ggplot(data = name_Eduardo, mapping = aes(x = 'year', y = 'Total'))
+    + geom_line()
+    + geom_vline(xintercept=2009, linetype='dotted', color='red')
+    + scale_x_continuous(format='d')
+)
+# Show the chart
+p
+
+```
+
+
+
+## QUESTION 4
+
+__How many babies are named ‘Oliver’ in the state of Utah for all years?__  
+
+_There have been 1704 Oliver's in Utah_
+
+```{python}
+# Q4
+
+oliver_utah = df.query("name == 'Oliver'")
+
+total_oliver_utah = oliver_utah['UT'].sum()
+
+print(f"Olivers in Utah: {total_oliver_utah:,}")
+
+```
+
+---
+
+## QUESTION 5
+
+__In the most recent year, what was the most common female name in Utah?__ 
+
+_The most comon female name in Utah is Mary with 13569 people with that name_
+
+```{python}
+# Q5
+
+df_utah = df.groupby('name', as_index=False)['UT'].sum()
+
+df_sorted_utah = df_utah.sort_values(by='UT', ascending=False).reset_index(drop=True)
+
+print("10 most used names in Utah:")
+print(df_sorted_utah.head(10))
+
+
+```
+
+
+---

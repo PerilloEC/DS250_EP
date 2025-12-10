@@ -1,0 +1,89 @@
+---
+title: "Client Report - If not now, when?"
+subtitle: "Unit 3 Task 3"
+author: "Eduardo Perillo"
+format:
+  html:
+    self-contained: true
+    page-layout: full
+    title-block-banner: true
+    toc: true
+    toc-depth: 3
+    toc-location: body
+    number-sections: false
+    html-math-method: katex
+    code-fold: true
+    code-summary: "Show the code"
+    code-overflow: wrap
+    code-copy: hover
+    code-tools:
+        source: false
+        toggle: true
+        caption: See code
+execute: 
+  warning: false
+    
+---
+
+```{python}
+import pandas as pd 
+import numpy as np
+import sqlite3
+from lets_plot import *
+
+LetsPlot.setup_html(isolated_frame=True)
+```
+
+
+```{python}
+# Learn morea about Code Cells: https://quarto.org/docs/reference/cells/cells-jupyter.html
+
+# Include and execute your code here
+df = pd.read_json("https://github.com/byuidatascience/data4missing/raw/master/data-raw/flights_missing/flights_missing.json")
+```
+
+## QUESTION 1
+
+__What is the best month to fly if you want to avoid delays of any length?__ Describe the metric you chose and why you chose it to calculate your answer. Include one chart to help support your answer, with the x-axis ordered by month.
+
+_The best month to fly is september, the metric I used was the delay rate (the percentage of total flights that were delayed) because it shows how likely it is for your flight to be delayed._
+
+```{python}
+# Include and execute your code here
+
+
+# Include and execute your code here
+
+# This first part is made with AI, i was having trouble with the data and AI pointed out that "february" was mispelled.
+
+df['month'] = df['month'].replace('Febuary', 'February')
+
+# I also noticed that some values where a string "n/a", this next part was written by me to fix it.
+df['month'] = df['month'].replace('n/a', np.nan)
+df['month'] = df['month'].ffill()
+
+monthly_data = df.groupby('month')[['num_of_flights_total', 'num_of_delays_total']].sum().reset_index()
+monthly_data['delay_rate'] = (monthly_data['num_of_delays_total'] / monthly_data['num_of_flights_total']) * 100
+
+month_order = ["January", "February", "March", "April", "May", "June",
+               "July", "August", "September", "October", "November", "December"]
+
+monthly_data['month'] = pd.Categorical(monthly_data['month'], categories=month_order, ordered=True)
+
+print(monthly_data.sort_values('delay_rate'))
+print("")
+
+p = (
+    ggplot(monthly_data, aes(x='month', y='delay_rate')) +
+    geom_bar(stat="identity") +
+    scale_x_discrete(limits=month_order) +
+    ggtitle("Delay Rate by Month") +
+    xlab("Month") +
+    ylab("Percentage of Flights Delayed (%)") +
+    theme_minimal()
+)
+
+p
+
+```
+

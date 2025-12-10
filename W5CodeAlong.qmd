@@ -1,0 +1,111 @@
+---
+title: "Untitled"
+format: html
+---
+
+```{python}
+# Step 1: Import libraries
+import pandas as pd
+import numpy as np
+from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+from lets_plot import *
+LetsPlot.setup_html()
+
+```
+
+```{python}
+
+wine = load_wine()
+
+df = pd.DataFrame(wine.data, columns = wine.feature_names)
+df["target"] = wine.target
+df["target"] = df["target"].map({0: "class_0", 1: "class_1", 2: "class_2"})
+
+df.head()
+
+```
+
+```{python}
+
+X = wine.data
+Y = wine.target
+
+X_train, X_test, Y_train, Y_test = train_test_split(X, Y, test_size = 0.4, random_state = 42, stratify = Y)
+
+```
+
+```{python}
+
+scaler = StandardScaler()
+
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
+```
+
+```{python}
+
+knn = KNeighborsClassifier(n_neighbors = 3)
+knn.fit(X_train_scaled, Y_train)
+
+```
+
+```{python}
+
+Y_pred = knn.predict(X_test_scaled)
+
+print("Accuracy:", accuracy_score(Y_test, Y_pred))
+# Accuracy tells you how often the model is right
+
+print("\nConfusion Matrix:\n", confusion_matrix(Y_test, Y_pred))
+
+print("\nClassification Report\n", classification_report(Y_test, Y_pred))
+
+# Precision: When the model says "type A", how often is it correct?
+# (TP)/(TP+FP) TP=TruePositive FP=FalsePositive
+
+# Recall: When you have "Type A", how often does the model predict it?
+# (TP)/(TP+FN)
+
+# F1: How good is the model overhall at both precision and recall?
+
+# Support: How many test samples actually belong to "type A"
+
+```
+
+```{python}
+
+k_values = range(1, 31)
+train_acc = []
+test_acc = []
+
+for k in k_values:
+    knn = KNeighborsClassifier(n_neighbors=k)
+    knn.fit(X_train_scaled, Y_train)
+    train_acc.append(accuracy_score(Y_train, knn.predict(X_train_scaled)))
+    test_acc.append(accuracy_score(Y_test, knn.predict(X_test_scaled)))
+
+# Combine results for plotting
+acc_df = pd.DataFrame({
+    'k': k_values,
+    'train_accuracy': train_acc,
+    'test_accuracy': test_acc
+}).melt(id_vars='k', var_name='dataset', value_name='accuracy')
+
+# Plot with lets-plot
+p = (
+    ggplot(acc_df, aes(x='k', y='accuracy', color='dataset')) +
+    geom_line(size=1.2) +
+    geom_point(size=3) +
+    ggtitle('KNN Accuracy vs Number of Neighbors (Wine Dataset)') +
+    xlab('k (Number of Neighbors)') +
+    ylab('Accuracy') +
+    theme_minimal()
+)
+p
+
+```

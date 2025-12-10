@@ -1,0 +1,94 @@
+---
+title: "Client Report - Comparing Delay Types"
+subtitle: "Unit 3 stretch"
+author: "Eduardo Perillo"
+format:
+  html:
+    self-contained: true
+    page-layout: full
+    title-block-banner: true
+    toc: true
+    toc-depth: 3
+    toc-location: body
+    number-sections: false
+    html-math-method: katex
+    code-fold: true
+    code-summary: "Show the code"
+    code-overflow: wrap
+    code-copy: hover
+    code-tools:
+        source: false
+        toggle: true
+        caption: See code
+execute: 
+  warning: false
+    
+---
+
+```{python}
+
+import pandas as pd
+import numpy as np
+from lets_plot import *
+
+LetsPlot.setup_html(isolated_frame=True)
+
+df = pd.read_json("https://raw.githubusercontent.com/byuidatascience/data4missing/master/data-raw/flights_missing/flights_missing.json")
+
+```
+
+## QUESTION 1
+
+__Which delay is the worst delay?__ Build on the analysis you already did regarding Weahter Delay. This time though, instead of comparing one type of delay across multiple airports, we want to compare Weather Delay (an involved calculation that you already did in a previous task) with Carrier Delay and Security Delay (both of which are in the dataset and don’t need fancy calculations like Weather did). Compare the proportion of delay for each of the three categories in a Chart and a Table. Describe your results..
+
+```{python}
+
+total_min_delays = df['minutes_delayed_total'].sum()
+min_carrier_delays = df['minutes_delayed_carrier'].sum()
+min_security_delays = df['minutes_delayed_security'].sum()
+min_weather_delays = df['minutes_delayed_weather'].sum()
+
+prop_c_delay = round((min_carrier_delays / total_min_delays), 2)
+prop_s_delay = round((min_security_delays / total_min_delays), 2)
+prop_w_delay = round((min_weather_delays / total_min_delays), 2)
+
+data = {
+    'type': ['Total', 'Carrier', 'Security', 'Weather' ],
+    'Minutes delayed': [total_min_delays, min_carrier_delays, min_security_delays, min_weather_delays],
+    'Proportion of delay': [np.nan, prop_c_delay, prop_s_delay, prop_w_delay]
+}
+
+df_new = pd.DataFrame(data)
+
+df_new = df_new.set_index('type')
+
+df_for_plot = df_new.reset_index()
+df_for_plot = df_for_plot.query("type != 'Total'")
+
+p = (
+    ggplot(df_for_plot, aes(x='type', y='Proportion of delay', fill='type'))
+    + geom_bar(stat='identity')
+    + scale_y_continuous(format='.1%')
+    + ggtitle('Total Minutes Delayed by Type')
+    + xlab('Delay Type')
+    + ylab('Total Minutes')
+    + theme(legend_position='none') 
+)
+
+df_new
+
+p
+
+
+```
+
+## QUESTION 2
+
+__Create another chart that shows the proportion of delays for each reason (Weather, Carrier, and Security) across all 7 airports. Describe your results.__
+
+```{python}
+
+
+
+```
+
